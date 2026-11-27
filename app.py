@@ -1,18 +1,29 @@
 import json
+import os
 import sqlite3
 import subprocess
+import sys
 import urllib.parse
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "quality_control.db"
 CHART_PATH = BASE_DIR / "reports" / "control_charts.png"
+MAIN_PATH = BASE_DIR / "src" / "main.py"
+
+
+def run_pipeline():
+    subprocess.run(
+        [sys.executable, str(MAIN_PATH)],
+        cwd=str(BASE_DIR),
+        check=True,
+    )
 
 
 def get_dashboard_data():
     if not DB_PATH.exists():
-        subprocess.run(["py", "-3.12", str(BASE_DIR / "src" / "main.py")], check=True)
+        run_pipeline()
 
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
@@ -210,7 +221,7 @@ class QCHandler(BaseHTTPRequestHandler):
             conn.close()
 
         elif self.path == "/reset":
-            subprocess.run(["py", "-3.12", str(BASE_DIR / "src" / "main.py")], check=True)
+            run_pipeline()
 
         self.send_response(303)
         self.send_header("Location", "/")
@@ -218,6 +229,8 @@ class QCHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", 5000), QCHandler)
-    print("SPC Portal running at http://127.0.0.1:5000 (Press Ctrl+C to stop)")
+    port = int(os.environ.get("PORT", "5000"))
+    bind_host = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
+    server = ThreadingHTTPServer((bind_host, port), QCHandler)
+    print(f"SPC Portal running on port {port}")
     server.serve_forever()

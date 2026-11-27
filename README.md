@@ -3,6 +3,20 @@
 **Course:** Probability & Statistics (BTech CSE)  
 **Institution:** School of Engineering, JG University  
 
+## Run locally
+
+```powershell
+python -m pip install -r requirements.txt
+python src/main.py
+python app.py
+```
+
+Open http://127.0.0.1:5000. Set the `PORT` environment variable to use another port.
+
+## Deploy
+
+The repository includes `Procfile` and `render.yaml` for hosting on Render or another Python web host.
+
 ## Project Overview
 This project implements a Statistical Process Control (SPC) monitoring pipeline to detect manufacturing process shifts before defects occur. It combines relational database storage (SQLite), a sliding-window data structure (`collections.deque`), and statistical control charts ($\bar{X}$, $R$, and two-sided tabular CUSUM) to compare theoretical false-alarm rates ($0.27\%$ under $3\sigma$ limits) against empirical simulations.
 
